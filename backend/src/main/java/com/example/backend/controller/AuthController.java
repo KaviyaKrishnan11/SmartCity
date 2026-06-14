@@ -27,6 +27,8 @@ public class AuthController {
     @Autowired
     private JwtUtil jwtUtil;
 
+    
+
     // REGISTER
     @PostMapping("/register")
 public ResponseEntity<?> register(@RequestBody User user) {
@@ -109,4 +111,36 @@ return ResponseEntity.ok(
                 )
         );
     }
+   
+
+@PutMapping("/municipal/change-password")
+public ResponseEntity<?> changePassword(
+        @RequestBody ChangePasswordRequest req) {
+
+    User user = userRepo.findByEmail(req.getEmail());
+
+    if (user == null) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("message", "User Not Found"));
+    }
+
+    // Only Municipal Staff can change password
+    if (user.getRole() != Role.MUNICIPAL) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("message", "Only Municipal Staff can change password"));
+    }
+
+    if (!encoder.matches(req.getOldPassword(), user.getPassword())) {
+        return ResponseEntity.badRequest()
+                .body(Map.of("message", "Current Password Incorrect"));
+    }
+
+    user.setPassword(encoder.encode(req.getNewPassword()));
+
+    userRepo.save(user);
+
+    return ResponseEntity.ok(
+            Map.of("message", "Password Changed Successfully")
+    );
+}
 }

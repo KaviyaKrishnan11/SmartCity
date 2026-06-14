@@ -15,6 +15,8 @@ import MunicipalDashboard from "./Municipal/MunicipalDashboard";
 import ReceiveAssignedTask from "./Municipal/ReceiveAssignedTask";
 import Task from "./Municipal/Task";
 import StaffNotification from "./Municipal/StaffNotification";
+import Settings from "./Municipal/Settings";
+
 import AdminDashboard from "./Admin/AdminDashboard";
 import Complaints from "./Admin/Complaints";
 import ComplaintDetails from "./Admin/ComplaintDetails";
@@ -56,6 +58,10 @@ function App() {
    <Route
   path="/staff-notification"
   element={<StaffNotification />}/>
+  <Route
+  path="/settings"
+  element={<Settings />}
+/>
 
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/complaintsservices" element={<Complaints />} />

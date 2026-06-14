@@ -175,4 +175,3 @@ if (data.role === "ADMIN") {
 }
 
 export default Login;
-

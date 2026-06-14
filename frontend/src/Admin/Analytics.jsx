@@ -10,8 +10,8 @@ import {
   Pie,
   Cell,
   Legend,
-  AreaChart,
-  Area,
+  LineChart,
+  Line,
   CartesianGrid
 } from "recharts";
 
@@ -117,42 +117,50 @@ export default function Analytics() {
             </span>
           </div>
 
-          <ResponsiveContainer width="100%" height={400}>
-  <AreaChart data={monthly}>
-    
-    <defs>
-      <linearGradient id="complaintColor" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="5%" stopColor="#ef4444" stopOpacity={0.8}/>
-        <stop offset="95%" stopColor="#ef4444" stopOpacity={0}/>
-      </linearGradient>
-    </defs>
-
+        <ResponsiveContainer width="100%" height={400}>
+  <LineChart
+    data={monthly}
+    margin={{
+      top: 20,
+      right: 30,
+      left: 20,
+      bottom: 40
+    }}
+  >
     <CartesianGrid strokeDasharray="3 3" />
 
     <XAxis
-  dataKey="month"
-  tick={{ fontSize: 12 }}
-  angle={-30}
-  textAnchor="end"
-/>
+      dataKey="month"
+      label={{
+        value: "Days / Months",
+        position: "insideBottom",
+        offset: -10
+      }}
+    />
 
-    <YAxis />
+    <YAxis
+      label={{
+        value: "Number of Complaints",
+        angle: -90,
+        position: "insideLeft"
+      }}
+    />
 
     <Tooltip />
 
-   <Area
-  type="monotone"
-  dataKey="value"
-  stroke="#ef4444"
-  strokeWidth={4}
-  fill="url(#complaintColor)"
-  dot={{ r: 5, fill: "#ef4444" }}
-  activeDot={{ r: 8 }}
-/>
+    <Legend />
 
-  </AreaChart>
+    <Line
+      type="linear"
+      dataKey="value"
+      name="Complaints"
+      stroke="#2563eb"
+      strokeWidth={4}
+      dot={{ r: 6 }}
+      activeDot={{ r: 8 }}
+    />
+  </LineChart>
 </ResponsiveContainer>
-
         </div>
 
         {/* SERVICE KPI STRIP */}
