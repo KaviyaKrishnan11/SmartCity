@@ -42,7 +42,7 @@ export default function AdminDashboard() {
     }
   };
 
-  // 🌈 PREMIUM COLOR PALETTE (UNCHANGED)
+  
   const COLORS = {
     primary: "#4F46E5",
     cyan: "#06B6D4",
@@ -60,9 +60,7 @@ export default function AdminDashboard() {
     "#A855F7",
   ];
 
-  // =========================
-  // ✅ UPDATED PIE DATA (Total / Closed / Pending)
-  // =========================
+  
 
   const complaintPie = [
     { name: "Total", value: complaintStats.total || 0 },
@@ -86,7 +84,7 @@ export default function AdminDashboard() {
     },
   ];
 
-  // BAR DATA (UNCHANGED)
+  
   const complaintBar = [
     { name: "Total", value: complaintStats.total || 0 },
     { name: "Closed", value: complaintStats.closed || 0 },
@@ -112,7 +110,7 @@ export default function AdminDashboard() {
   return (
     <div className="bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100">
 
-      {/* SIDEBAR */}
+    
       <div className="fixed top-0 left-0 h-screen w-64 z-50">
         <AdminSidebar />
       </div>
@@ -120,10 +118,10 @@ export default function AdminDashboard() {
       <div className="ml-64 h-screen overflow-y-auto p-6 space-y-6">
 
         <h1 className="text-3xl font-bold text-gray-800">
-          Admin Dashboard 🚀
+          Admin Dashboard 
         </h1>
 
-        {/* CARDS */}
+      
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
 
           <Card title="Complaints" value={complaintStats.total} color={COLORS.primary} />
@@ -133,10 +131,9 @@ export default function AdminDashboard() {
 
         </div>
 
-        {/* CHARTS */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-          {/* PIE - Complaints */}
+        
           <ChartBox title="Complaint Distribution">
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
@@ -151,7 +148,7 @@ export default function AdminDashboard() {
             </ResponsiveContainer>
           </ChartBox>
 
-          {/* BAR - Complaints (REDUCED WIDTH ONLY) */}
+         
           <ChartBox title="Complaint Analysis">
             <ResponsiveContainer width="75%" height={300}>
               <BarChart data={complaintBar}>
@@ -176,7 +173,7 @@ export default function AdminDashboard() {
             </ResponsiveContainer>
           </ChartBox>
 
-          {/* PIE - Services */}
+       
           <ChartBox title="Service Distribution">
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
@@ -191,7 +188,6 @@ export default function AdminDashboard() {
             </ResponsiveContainer>
           </ChartBox>
 
-          {/* BAR - Services (REDUCED WIDTH ONLY) */}
           <ChartBox title="Service Analysis">
             <ResponsiveContainer width="75%" height={300}>
               <BarChart data={serviceBar}>

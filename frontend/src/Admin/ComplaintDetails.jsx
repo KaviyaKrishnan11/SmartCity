@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import API from "../services/api";
 import AdminSidebar from "./components/AdminSidebar";
 
 export default function ComplaintDetails() {
   const { id } = useParams();
+   const navigate = useNavigate();
   const [complaint, setComplaint] = useState(null);
 
   useEffect(() => {
@@ -82,6 +83,14 @@ export default function ComplaintDetails() {
                 </a>
               </p>
             )}
+             <div className="mt-4">
+              <button
+                onClick={() => navigate("/complaintsservices")}
+                className="bg-blue-600 text-white px-4 py-2 rounded"
+              >
+                Back
+              </button>
+            </div>
 
           </div>
 

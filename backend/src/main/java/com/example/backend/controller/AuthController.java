@@ -124,7 +124,7 @@ public ResponseEntity<?> changePassword(
                 .body(Map.of("message", "User Not Found"));
     }
 
-    // Only Municipal Staff can change password
+  
     if (user.getRole() != Role.MUNICIPAL) {
         return ResponseEntity.badRequest()
                 .body(Map.of("message", "Only Municipal Staff can change password"));

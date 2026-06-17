@@ -35,8 +35,7 @@ private String image;
 
     private String citizenFeedback;
 private String citizenApproval;
-   private Double latitude;
-private Double longitude;
+   
 
     public String getId() {
         return id;
@@ -180,21 +179,7 @@ public String getCitizenApproval() {
 public void setCitizenApproval(String citizenApproval) {
     this.citizenApproval = citizenApproval;
 }
-  public Double getLatitude() {
-    return latitude;
-}
-
-public void setLatitude(Double latitude) {
-    this.latitude = latitude;
-}
-
-public Double getLongitude() {
-    return longitude;
-}
-
-public void setLongitude(Double longitude) {
-    this.longitude = longitude;
-}
+ 
 public String getImage() {
     return image;
 }

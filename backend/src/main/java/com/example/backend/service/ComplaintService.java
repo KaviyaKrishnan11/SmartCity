@@ -1,5 +1,5 @@
 package com.example.backend.service;
-
+import org.springframework.data.domain.Sort;
 import com.example.backend.entity.User;
 import com.example.backend.entity.Complaint;
 import com.example.backend.entity.NotificationLog;
@@ -30,8 +30,10 @@ public class ComplaintService {
 private AuditLogService auditLogService;
 
     public List<Complaint> getAll() {
-        return repo.findAll();
-    }
+    return repo.findAll(
+        Sort.by(Sort.Direction.DESC, "createdAt")
+    );
+}
 
    public Complaint save(Complaint c) {
 
@@ -92,7 +94,6 @@ private AuditLogService auditLogService;
 
     Complaint updated = repo.save(c);
 
-    // ADMIN LOG
     auditLogService.saveLog(
             "ADMIN",
             "ASSIGN_COMPLAINT",
@@ -129,12 +130,10 @@ return updated;
     c.setCitizenApproval(req.getCitizenApproval());
     c.setCitizenFeedback(req.getCitizenFeedback());
 
-    // ================= APPROVE =================
     if ("APPROVED".equalsIgnoreCase(req.getCitizenApproval())) {
 
         c.setStatus("CLOSED");
 
-        // STAFF NOTIFICATION
         NotificationLog staff = new NotificationLog();
         staff.setRole("STAFF");
         staff.setStaffEmail(c.getAssignedStaffEmail());
@@ -143,14 +142,15 @@ return updated;
         staff.setCreatedAt(java.time.LocalDateTime.now().toString());
 
         notificationRepo.save(staff);
+
+        // remove citizen notification after approval
+        notificationRepo.deleteById(id);
     }
 
-    // ================= REJECT =================
     if ("REJECTED".equalsIgnoreCase(req.getCitizenApproval())) {
 
         c.setStatus("REOPENED");
 
-        // ADMIN NOTIFICATION
         NotificationLog admin = new NotificationLog();
         admin.setRole("ADMIN");
         admin.setMessage("Citizen rejected complaint '" + c.getTitle() + "'. Needs reassignment.");
@@ -159,14 +159,15 @@ return updated;
 
         notificationRepo.save(admin);
 
-        // OPTIONAL: reset staff assignment (recycle)
         c.setAssignedStaffEmail(null);
         c.setAssignedStaffName(null);
+
+        // remove citizen notification after rejection
+        notificationRepo.deleteById(id);
     }
 
     return repo.save(c);
 }
-
    
   public Complaint updateStatus(String id, Complaint req) {
 
@@ -189,7 +190,7 @@ return updated;
 
     Complaint updated = repo.save(c);
 
-    // ================= ADMIN NOTIFICATION =================
+    
     NotificationLog admin = new NotificationLog();
     admin.setRole("ADMIN");
     admin.setMessage("Complaint '" + c.getTitle() + "' updated by staff. Status: " + c.getStatus());
@@ -198,7 +199,7 @@ return updated;
 
     notificationRepo.save(admin);
 
-    // ================= CITIZEN NOTIFICATION =================
+    
     NotificationLog citizen = new NotificationLog();
     citizen.setRole("CITIZEN");
     citizen.setCitizenEmail(c.getCitizen());
@@ -209,5 +210,22 @@ return updated;
     notificationRepo.save(citizen);
 
     return updated;
+}
+public Complaint updateComplaint(String id, Complaint req) {
+
+    Complaint c = repo.findById(id)
+            .orElseThrow(() -> new RuntimeException("Complaint not found"));
+
+    c.setCitizenName(req.getCitizenName());
+    c.setCategory(req.getCategory());
+    c.setTitle(req.getTitle());
+    c.setDescription(req.getDescription());
+    c.setAddress(req.getAddress());
+    c.setMapLink(req.getMapLink());
+    
+    c.setImage(req.getImage());
+    c.setPriority(req.getPriority());
+
+    return repo.save(c);
 }
 }

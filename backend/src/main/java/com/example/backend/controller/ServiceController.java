@@ -75,7 +75,13 @@ public ServiceRequest assign(
 public ServiceRequest getServiceById(@PathVariable String id) {
     return service.getServiceById(id);
 }
+@PutMapping("/edit/{id}")
+public ServiceRequest editService(
+        @PathVariable String id,
+        @RequestBody ServiceRequest req) {
 
+    return service.updateService(id, req);
+}
   
     @PutMapping("/feedback/{id}")
     public ServiceRequest feedback(

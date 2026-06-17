@@ -59,7 +59,14 @@ public class ServiceRequestService {
     service.setAssignedStaffName(req.getAssignedStaffName());
     service.setAssignedStaffEmail(req.getAssignedStaffEmail());
 
-    // ❗ INCREMENT ACTIVE TASKS
+    // Disable dropdown after assignment
+    service.setReassigned(true);
+
+    // Change status after reassignment
+    if ("REJECTED".equalsIgnoreCase(service.getStatus())) {
+        service.setStatus("ASSIGNED");
+    }
+
     User staff = userRepo.findByEmail(req.getAssignedStaffEmail());
 
     if (staff != null) {
@@ -71,7 +78,6 @@ public class ServiceRequestService {
 
     return repo.save(service);
 }
-   
     public ServiceRequest update(String id, ServiceRequest req) {
 
         ServiceRequest s = repo.findById(id)
@@ -137,6 +143,9 @@ public class ServiceRequestService {
         if (req.getProgressNote() != null) {
             s.setProgressNote(req.getProgressNote());
         }
+        if ("REJECTED".equalsIgnoreCase(s.getStatus())) {
+    s.setReassigned(false);
+}
 
         ServiceRequest updated = repo.save(s);
 
@@ -146,43 +155,51 @@ public class ServiceRequestService {
                 s.getService(),
                 "Citizen marked as " + s.getStatus()
         );
+        
+if ("APPROVED".equalsIgnoreCase(s.getStatus())
+        || "REJECTED".equalsIgnoreCase(s.getStatus())) {
 
-        if ("APPROVED".equalsIgnoreCase(s.getStatus())
-                || "REJECTED".equalsIgnoreCase(s.getStatus())) {
+    String msg = "Citizen " + s.getCitizen()
+            + " " + s.getStatus()
+            + " service: " + s.getService();
 
-            String msg = "Citizen " + s.getCitizen()
-                    + " " + s.getStatus()
-                    + " service: " + s.getService();
+    if (s.getAssignedStaffEmail() != null) {
+        NotificationLog staff = new NotificationLog();
+        staff.setMessage(msg);
+        staff.setRole("STAFF");
+        staff.setStaffEmail(s.getAssignedStaffEmail());
+        staff.setServiceId(s.getId());
+        staff.setCreatedAt(java.time.LocalDateTime.now().toString());
 
-            if (s.getAssignedStaffEmail() != null) {
-                NotificationLog staff = new NotificationLog();
-                staff.setMessage(msg);
-                staff.setRole("STAFF");
-                staff.setStaffEmail(s.getAssignedStaffEmail());
-                staff.setServiceId(s.getId());
-                staff.setCreatedAt(java.time.LocalDateTime.now().toString());
+        notificationRepo.save(staff);
+    }
 
-                notificationRepo.save(staff);
-            }
+    NotificationLog admin = new NotificationLog();
+    admin.setMessage(msg);
+    admin.setRole("ADMIN");
+    admin.setServiceId(s.getId());
+    admin.setCreatedAt(java.time.LocalDateTime.now().toString());
 
-            NotificationLog admin = new NotificationLog();
-            admin.setMessage(msg);
-            admin.setRole("ADMIN");
-            admin.setServiceId(s.getId());
-            admin.setCreatedAt(java.time.LocalDateTime.now().toString());
+    notificationRepo.save(admin);
+}
 
-            notificationRepo.save(admin);
-
-            NotificationLog citizen = new NotificationLog();
-            citizen.setMessage("You " + s.getStatus() + " service: " + s.getService());
-            citizen.setRole("CITIZEN");
-            citizen.setCitizenEmail(s.getCitizen());
-            citizen.setServiceId(s.getId());
-            citizen.setCreatedAt(java.time.LocalDateTime.now().toString());
-
-            notificationRepo.save(citizen);
-        }
 
         return updated;
     }
+    public ServiceRequest updateService(String id, ServiceRequest req) {
+
+    ServiceRequest s = repo.findById(id)
+            .orElseThrow(() -> new RuntimeException("Service not found"));
+
+    s.setCitizenName(req.getCitizenName());
+    s.setCategory(req.getCategory());
+    s.setService(req.getService());
+    s.setAddress(req.getAddress());
+    s.setMapLink(req.getMapLink());
+    s.setLocation(req.getLocation());
+    s.setDate(req.getDate());
+    s.setCitizenImage(req.getCitizenImage());
+
+    return repo.save(s);
+}
 }

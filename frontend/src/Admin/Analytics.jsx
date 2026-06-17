@@ -12,7 +12,8 @@ import {
   Legend,
   LineChart,
   Line,
-  CartesianGrid
+  CartesianGrid,
+  LabelList
 } from "recharts";
 
 import AdminSidebar from "./components/AdminSidebar";
@@ -104,66 +105,80 @@ export default function Analytics() {
 
         </div>
 
-        {/* LINE CHART SECTION */}
-        <div className="bg-white rounded-3xl shadow-xl p-6">
+      <div className="bg-white rounded-3xl shadow-xl p-6">
 
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold text-gray-700">
-              Complaint Trend Analysis
-            </h2>
+  <div className="flex justify-between items-center mb-6">
+    <h2 className="text-xl font-bold text-gray-800">
+      Complaint Trend Analysis
+    </h2>
 
-            <span className="px-3 py-1 text-xs rounded-full bg-indigo-100 text-indigo-600">
-              Monthly Insights
-            </span>
-          </div>
+    <span className="px-3 py-1 text-sm rounded-full bg-blue-100 text-blue-600">
+      Monthly Complaints
+    </span>
+  </div>
 
-        <ResponsiveContainer width="100%" height={400}>
+  <ResponsiveContainer width="100%" height={450}>
   <LineChart
     data={monthly}
     margin={{
       top: 20,
       right: 30,
       left: 20,
-      bottom: 40
+      bottom: 20,
     }}
   >
-    <CartesianGrid strokeDasharray="3 3" />
+    <CartesianGrid strokeDasharray="5 5" />
 
     <XAxis
       dataKey="month"
-      label={{
-        value: "Days / Months",
-        position: "insideBottom",
-        offset: -10
-      }}
+      tick={{ fontSize: 12 }}
     />
 
     <YAxis
-      label={{
-        value: "Number of Complaints",
-        angle: -90,
-        position: "insideLeft"
-      }}
+      allowDecimals={false}
+      domain={[0, "dataMax + 2"]}
     />
 
-    <Tooltip />
+    <Tooltip
+      contentStyle={{
+        borderRadius: "10px",
+        border: "none",
+        boxShadow: "0 2px 10px rgba(0,0,0,0.15)",
+      }}
+    />
 
     <Legend />
 
     <Line
-      type="linear"
+      type="monotone"
       dataKey="value"
       name="Complaints"
       stroke="#2563eb"
       strokeWidth={4}
-      dot={{ r: 6 }}
-      activeDot={{ r: 8 }}
-    />
+      dot={{
+        r: 7,
+        fill: "#ef4444",
+        strokeWidth: 2,
+      }}
+      activeDot={{
+        r: 10,
+      }}
+    >
+      <LabelList
+        dataKey="value"
+        position="top"
+        style={{
+          fill: "#374151",
+          fontWeight: "bold",
+        }}
+      />
+    </Line>
   </LineChart>
 </ResponsiveContainer>
-        </div>
 
-        {/* SERVICE KPI STRIP */}
+</div>
+
+        
         <div className="grid grid-cols-3 gap-6">
 
           <Mini title="Total Services" value={serviceStats.total || 0} />
@@ -172,7 +187,7 @@ export default function Analytics() {
 
         </div>
 
-        {/* PIE CHART SECTION */}
+        
         <div className="bg-white rounded-3xl shadow-xl p-6">
 
           <div className="flex justify-between items-center mb-4">
@@ -216,7 +231,7 @@ export default function Analytics() {
   );
 }
 
-/* ================= KPI CARD ================= */
+
 function KPI({ title, value, color }) {
  
   return (
@@ -232,7 +247,7 @@ function KPI({ title, value, color }) {
   );
 }
 
-/* ================= MINI CARD ================= */
+
 function Mini({ title, value }) {
   return (
     <div className="bg-gradient-to-r from-white to-slate-50 p-6 rounded-2xl shadow-md hover:shadow-lg transition">

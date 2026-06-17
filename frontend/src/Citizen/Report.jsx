@@ -1,27 +1,69 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import API from "../services/api";
-import { useNavigate } from "react-router-dom";
+import {
+  useNavigate,
+  useLocation
+} from "react-router-dom";
 import Sidebar from "./components/Sidebar";
+import Swal from "sweetalert2";
 
 export default function Report() {
+  const location = useLocation();
+const editComplaint = location.state?.complaint;
   const navigate = useNavigate();
 
-  const [form, setForm] = useState({
-  citizenName: "",
-  category: "",
-  title: "",
-  description: "",
-  address: "",
-  mapLink: "",
-  latitude: "",
-  longitude: "",
-  image: "",
-  priority: "Low"
-});
+ const [form, setForm] = useState(
+  editComplaint
+    ? {
+        citizenName: editComplaint.citizenName || "",
+        category: editComplaint.category || "",
+        title: editComplaint.title || "",
+        description: editComplaint.description || "",
+        address: editComplaint.address || "",
+        mapLink: editComplaint.mapLink || "",
+        latitude: editComplaint.latitude || "",
+        longitude: editComplaint.longitude || "",
+        image: editComplaint.image || "",
+        priority: editComplaint.priority || "Low",
+      }
+   : {
+    citizenName: localStorage.getItem("citizenName") || "",
+    category: "",
+    title: "",
+    description: "",
+    address: "",
+    mapLink: "",
+    latitude: "",
+    longitude: "",
+    image: "",
+    priority: "Low",
+  }
+);
+useEffect(() => {
+  loadCitizenName();
+}, []);
 
+const loadCitizenName = async () => {
+  try {
+    const email = localStorage.getItem("email");
+
+    const res = await API.get(`/users/email/${email}`);
+
+    setForm((prev) => ({
+      ...prev,
+      citizenName: res.data.name
+    }));
+  } catch (err) {
+    console.log(err);
+  }
+};
   const getCurrentLocation = () => {
     if (!navigator.geolocation) {
-      alert("Geolocation is not supported by your browser");
+      Swal.fire({
+  icon: "error",
+  title: "Oops...",
+  text: "Geolocation is not supported by your browser",
+});
       return;
     }
 
@@ -37,45 +79,72 @@ export default function Report() {
           mapLink: `https://www.google.com/maps?q=${lat},${lng}`
         }));
 
-        alert("Location captured successfully");
+       Swal.fire({
+  icon: "success",
+  title: "Success",
+  text: "Location captured successfully",
+  timer: 1500,
+  showConfirmButton: false,
+});
       },
       (error) => {
         console.log(error);
-        alert("Unable to fetch location");
+        Swal.fire({
+  icon: "error",
+  title: "Error",
+  text: "Unable to fetch location",
+});
       }
     );
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    try {
-      await API.post("/complaints", {
-        ...form,
-        citizen: localStorage.getItem("email")
-      });
+  try {
 
-      alert("Complaint Submitted Successfully!");
+    if (editComplaint) {
 
-    setForm({
-  citizenName: "",
-  category: "",
-  title: "",
-  description: "",
-  address: "",
-  mapLink: "",
-  latitude: "",
-  longitude: "",
-  image: "",
-  priority: "Low"
+      await API.put(
+        `/complaints/edit/${editComplaint.id}`,
+        form
+      );
+
+      Swal.fire({
+  icon: "success",
+  title: "Updated",
+  text: "Complaint Updated Successfully",
+  timer: 1500,
+  showConfirmButton: false,
 });
 
-      navigate("/citizen");
-    } catch (err) {
-      console.log(err);
-      alert("Failed to submit complaint");
+    } else {
+
+      await API.post("/complaints", {
+        ...form,
+        citizen: localStorage.getItem("email"),
+      });
+
+    Swal.fire({
+  icon: "success",
+  title: "Submitted",
+  text: "Complaint Submitted Successfully",
+  timer: 1500,
+  showConfirmButton: false,
+});
     }
-  };
+
+    navigate("/complaint-history");
+
+  } catch (err) {
+    console.log(err);
+    Swal.fire({
+  icon: "error",
+  title: "Failed",
+  text: "Operation Failed",
+});
+  }
+};
 
   return (
     <div className="bg-gray-100 min-h-screen">
@@ -88,17 +157,12 @@ export default function Report() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
 
-          <input
-            placeholder="Citizen Name"
-            value={form.citizenName}
-            className="border p-3 w-full rounded"
-            onChange={(e) =>
-              setForm({
-                ...form,
-                citizenName: e.target.value
-              })
-            }
-          />
+         <input
+  placeholder="Citizen Name"
+  value={form.citizenName}
+  readOnly
+  className="border p-3 w-full rounded bg-gray-100"
+/>
 
           <select
             value={form.category}
@@ -210,21 +274,7 @@ export default function Report() {
             Get Current Location
           </button>
 
-          <input
-            type="text"
-            value={form.latitude}
-            readOnly
-            placeholder="Latitude"
-            className="border p-3 w-full rounded bg-gray-100"
-          />
-
-          <input
-            type="text"
-            value={form.longitude}
-            readOnly
-            placeholder="Longitude"
-            className="border p-3 w-full rounded bg-gray-100"
-          />
+         
 
           <select
             value={form.priority}
@@ -245,7 +295,9 @@ export default function Report() {
             type="submit"
             className="bg-blue-600 text-white px-6 py-3 rounded"
           >
-            Submit Complaint
+           {editComplaint
+ ? "Update Complaint"
+ : "Submit Complaint"}
           </button>
 
         </form>

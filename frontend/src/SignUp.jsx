@@ -98,6 +98,7 @@ function SignUp() {
 >
   <option value="">Select Role</option>
   <option value="CITIZEN">Citizen</option>
+  <option value="MUNICIPAL">Staff</option>
 </select>
           <input
             type="password"

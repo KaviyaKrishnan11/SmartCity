@@ -19,6 +19,7 @@ public class NotificationLog {
     private String complaintId;
     private String serviceId;
 private String staffEmail;
+private boolean actionTaken = false;
 
     public String getId() { return id; }
 
@@ -61,5 +62,12 @@ public String getServiceId() {
 
 public void setServiceId(String serviceId) {
     this.serviceId = serviceId;
+}
+public boolean isActionTaken() {
+    return actionTaken;
+}
+
+public void setActionTaken(boolean actionTaken) {
+    this.actionTaken = actionTaken;
 }
 }

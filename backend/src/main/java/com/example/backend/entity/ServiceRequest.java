@@ -29,7 +29,7 @@ public class ServiceRequest {
     private String progressNote;
     private String proofImage;
     private String citizenImage;
-
+private boolean reassigned;
   
 
     public String getId() {
@@ -143,6 +143,14 @@ public class ServiceRequest {
 
 public void setCitizenImage(String citizenImage) {
     this.citizenImage = citizenImage;
+}
+
+public boolean isReassigned() {
+    return reassigned;
+}
+
+public void setReassigned(boolean reassigned) {
+    this.reassigned = reassigned;
 }
   
 }

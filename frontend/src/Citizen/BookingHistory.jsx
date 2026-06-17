@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from "react";
+import { Pencil } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import API from "../services/api";
 import Sidebar from "./components/Sidebar";
 
 export default function BookingHistory() {
+  const navigate = useNavigate();
   const [services, setServices] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -70,9 +73,19 @@ export default function BookingHistory() {
         ) : (
           pendingServices.map((s) => (
             <div
-              key={s.id || s._id}
-              className="bg-white p-6 rounded-xl shadow mb-4"
-            >
+  key={s.id || s._id}
+  className="bg-white p-6 rounded-xl shadow mb-4 relative"
+>
+  <button
+    onClick={() =>
+      navigate("/services", {
+        state: { serviceData: s }
+      })
+    }
+    className="absolute top-4 right-4 text-blue-600"
+  >
+    <Pencil size={12} />
+  </button>
               <h3 className="text-xl font-bold">
                 {s.service}
               </h3>

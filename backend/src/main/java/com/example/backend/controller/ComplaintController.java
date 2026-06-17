@@ -86,7 +86,13 @@ public Complaint feedback(
 ) {
     return service.citizenFeedback(id, req);
 }
-    
+    @PutMapping("/edit/{id}")
+public Complaint editComplaint(
+        @PathVariable String id,
+        @RequestBody Complaint req) {
+
+    return service.updateComplaint(id, req);
+}
     @DeleteMapping("/{id}")
     public String deleteComplaint(@PathVariable String id) {
         service.deleteComplaint(id);

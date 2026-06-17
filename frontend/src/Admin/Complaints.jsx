@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../services/api";
 import AdminSidebar from "./components/AdminSidebar";
+import Swal from "sweetalert2";
 
 export default function Complaints() {
   const navigate = useNavigate();
@@ -20,7 +21,13 @@ export default function Complaints() {
   const loadComplaints = async () => {
   try {
     const res = await API.get("/complaints");
-    setComplaints(res.data);
+
+    const sortedComplaints = [...res.data].sort(
+      (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+    );
+
+    setComplaints(sortedComplaints);
+
   } catch (err) {
     console.log(err);
   }
@@ -41,35 +48,67 @@ export default function Complaints() {
 
  const assignTask = async (id, staff) => {
   try {
-    const res = await API.put(`/complaints/assign/${id}`, {
+    await API.put(`/complaints/assign/${id}`, {
       assignedStaffName: staff.name,
       assignedStaffEmail: staff.email,
     });
 
-    console.log("Response:", res.data); // 👈 check response
+    await Swal.fire({
+      icon: "success",
+      title: "Task Assigned",
+      text: `Assigned to ${staff.name}`,
+      confirmButtonColor: "#2563eb",
+    });
 
-    alert(`Assigned to ${staff.name}`);
-
+    loadComplaints();
   } catch (err) {
     console.log("ERROR:", err.response?.data || err.message);
-    alert("Assignment Failed");
+
+    Swal.fire({
+      icon: "error",
+      title: "Assignment Failed",
+      text: "Unable to assign complaint",
+      confirmButtonColor: "#dc2626",
+    });
   }
 };
   const deleteComplaint = async (id) => {
-    if (!id) return;
+  if (!id) return;
 
-    const confirmDelete = window.confirm("Are you sure?");
-    if (!confirmDelete) return;
+  const result = await Swal.fire({
+    title: "Delete Complaint?",
+    text: "You won't be able to recover this complaint!",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#dc2626",
+    cancelButtonColor: "#6b7280",
+    confirmButtonText: "Yes, Delete",
+  });
 
-    try {
-      await API.delete(`/complaints/${id}`);
-      alert("Deleted Successfully");
-      loadComplaints();
-    } catch (err) {
-      console.log(err);
-      alert("Delete Failed");
-    }
-  };
+  if (!result.isConfirmed) return;
+
+  try {
+    await API.delete(`/complaints/${id}`);
+
+    await Swal.fire({
+      icon: "success",
+      title: "Deleted",
+      text: "Complaint deleted successfully",
+      confirmButtonColor: "#2563eb",
+    });
+
+    loadComplaints();
+  } catch (err) {
+    console.log(err);
+
+    Swal.fire({
+      icon: "error",
+      title: "Delete Failed",
+      text: "Unable to delete complaint",
+      confirmButtonColor: "#dc2626",
+    });
+  }
+};
 
   const indexOfLast = currentPage * complaintsPerPage;
   const indexOfFirst = indexOfLast - complaintsPerPage;
@@ -122,17 +161,17 @@ export default function Complaints() {
 
   return (
     
-    <div className="flex bg-gray-100 min-h-screen">
+  <div className="flex flex-col md:flex-row bg-gray-100 min-h-screen">
 
      
-      <div className="fixed left-0 top-0 h-screen w-64 bg-white shadow-lg z-50">
+      <div className="w-full md:w-64 md:fixed md:left-0 md:top-0 md:h-screen bg-white shadow-lg z-50">
         <AdminSidebar />
       </div>
 
-      <div className="flex-1 ml-64 p-8">
+     <div className="flex-1 md:ml-64 p-4 md:p-8 overflow-x-hidden">
 
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-800">
+         <h1 className="text-2xl md:text-4xl font-bold text-gray-800">
             Complaint Management
           </h1>
           <p className="text-gray-500 mt-2">
@@ -143,8 +182,8 @@ export default function Complaints() {
        
         <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
 
-          <div className="overflow-x-auto">
-            <table className="w-full">
+         <div className="overflow-x-auto w-full">
+            <table className="min-w-[1000px] w-full">
 
               <thead className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
                 <tr>
@@ -193,6 +232,7 @@ export default function Complaints() {
 
                     <td className="p-4 text-center">
                     <select
+  disabled={!!c.assignedStaffName}
   defaultValue=""
   onChange={(e) => {
     const selected = getStaffByCategory(c.category).find(
@@ -203,23 +243,29 @@ export default function Complaints() {
       assignTask(c.id, selected);
     }
   }}
-  className="border px-3 py-2 rounded"
+  className={`border px-3 py-2 rounded ${
+    c.assignedStaffName
+      ? "bg-gray-200 cursor-not-allowed text-gray-500"
+      : ""
+  }`}
 >
-  <option value="">Select Staff</option>
+  <option value="">
+    {c.assignedStaffName ? "Already Assigned" : "Select Staff"}
+  </option>
 
   {getStaffByCategory(c.category).map((staff) => (
     <option key={staff.id} value={staff.id}>
-      {staff.name}  - {staff.activeTasks || 0}
+      {staff.name} - {staff.activeTasks || 0}
     </option>
   ))}
-</select> 
+</select>
                      
                     </td>
 
                   <td className="p-4 text-center">
   <button
     onClick={() => navigate(`/admin/complaint/${c.id}`)}
-    className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg"
+    className="bg-blue-600 hover:bg-blue-700 text-white px-3 md:px-4 py-2 rounded-lg text-sm"
   >
     View
   </button>
@@ -232,7 +278,7 @@ export default function Complaints() {
             </table>
           </div>
 
-          <div className="flex justify-between items-center p-5 border-t bg-gray-50">
+         <div className="flex flex-col md:flex-row gap-4 md:gap-0 justify-between items-center p-5 border-t bg-gray-50">
 
             <button
               disabled={currentPage === 1}

@@ -127,7 +127,7 @@ export default function CitizenDashboard() {
       <div className="ml-64 p-8">
         <h1 className="text-3xl font-bold mb-8">Citizen Dashboard 👋</h1>
 
-        {/* STATS */}
+        
         <div className="grid grid-cols-4 gap-6 mb-8">
           <StatCard icon={<CheckCircle />} title="Complaints Resolved" value={resolvedComplaintCount} color="green" />
           <StatCard icon={<Clock />} title="Complaints Pending" value={pendingComplaintCount} color="blue" />
@@ -135,7 +135,7 @@ export default function CitizenDashboard() {
           <StatCard icon={<Wrench />} title="Services Pending" value={pendingServiceCount} color="yellow" />
         </div>
 
-        {/* CHARTS */}
+      
         <div className="grid grid-cols-3 gap-6 mb-8">
           <div className="col-span-2 bg-white p-6 rounded-xl shadow">
             <h3 className="font-semibold mb-4">Complaint Status Overview</h3>
@@ -201,7 +201,6 @@ export default function CitizenDashboard() {
   );
 }
 
-/* STAT CARD */
 function StatCard({ icon, title, value, color }) {
   const colors = {
     green: "bg-green-100 text-green-600",

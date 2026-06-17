@@ -1,55 +1,119 @@
 import React, { useState } from "react";
 import API from "../services/api";
-import { useNavigate } from "react-router-dom";
+import {
+  useNavigate,
+  useLocation
+} from "react-router-dom";
 import Sidebar from "./components/Sidebar";
+import Swal from "sweetalert2";
 
 export default function Services() {
 
   const navigate = useNavigate();
-const [form, setForm] = useState({
-  citizenName: "",
-  category: "",
-  service: "",
-  address: "",
-  mapLink: "",
-  location: "",
-  date: "",
-  citizenImage: ""
-});
+  const location = useLocation();
+const editService = location.state?.serviceData;
+const [form, setForm] = useState(
+  editService
+    ? {
+        citizenName: editService.citizenName || "",
+        category: editService.category || "",
+        service: editService.service || "",
+        address: editService.address || "",
+        mapLink: editService.mapLink || "",
+        location: editService.location || "",
+        date: editService.date || "",
+        citizenImage: editService.citizenImage || ""
+      }
+    : {
+        citizenName: "",
+        category: "",
+        service: "",
+        address: "",
+        mapLink: "",
+        location: "",
+        date: "",
+        citizenImage: ""
+      }
+);
+const getCurrentLocation = () => {
+  if (!navigator.geolocation) {
+    Swal.fire({
+      icon: "error",
+      title: "Error",
+      text: "Geolocation is not supported by your browser",
+    });
+    return;
+  }
 
-  const handleBooking = async () => {
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
 
-    try {
+      setForm((prev) => ({
+        ...prev,
+        mapLink: `https://www.google.com/maps?q=${lat},${lng}`
+      }));
 
-     const formData = new FormData();
+      Swal.fire({
+        icon: "success",
+        title: "Success",
+        text: "Location captured successfully",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+    },
+    (error) => {
+      console.log(error);
 
-await API.post("/services", {
-  ...form,
-  citizen: localStorage.getItem("email")
-});
-
-      alert("Service Booked Successfully!");
-
-    setForm({
-  citizenName: "",
-  category: "",
-  service: "",
-  address: "",
-  mapLink: "",
-  location: "",
-  date: "",
-  citizenImage: ""
-});
-
-      navigate("/citizen");
-
-    } catch (err) {
-
-      console.log(err);
-      alert("Booking Failed");
+      Swal.fire({
+        icon: "error",
+        title: "Location Error",
+        text: "Unable to fetch location",
+      });
     }
-  };
+  );
+};
 
+ const handleBooking = async () => {
+  try {
+    if (editService) {
+      await API.put(
+        `/services/edit/${editService.id}`,
+        form
+      );
+
+      await Swal.fire({
+        icon: "success",
+        title: "Updated",
+        text: "Service Updated Successfully",
+      });
+
+    } else {
+      await API.post("/services", {
+        ...form,
+        citizen: localStorage.getItem("email")
+      });
+
+      await Swal.fire({
+        icon: "success",
+        title: "Booked",
+        text: "Service Booked Successfully",
+      });
+    }
+
+    navigate("/booking-history");
+
+  } catch (err) {
+    console.log(err);
+
+    Swal.fire({
+      icon: "error",
+      title: "Failed",
+      text: "Operation Failed",
+    });
+  }
+};
   return (
 
     <div className="bg-gray-100 min-h-screen">
@@ -74,7 +138,7 @@ await API.post("/services", {
           }
         />
 
-        {/* Service Category */}
+       
         <select
           value={form.category}
           className="border p-3 w-full mb-3 rounded"
@@ -167,6 +231,13 @@ await API.post("/services", {
             })
           }
         />
+        <button
+  type="button"
+  onClick={getCurrentLocation}
+  className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded mb-3"
+>
+  Get Current Location
+</button>
 
         <input
           placeholder="Location"
@@ -230,7 +301,9 @@ await API.post("/services", {
           onClick={handleBooking}
           className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded shadow-md"
         >
-          Book Service
+         {editService
+  ? "Update Service"
+  : "Book Service"}
         </button>
 
       </div>

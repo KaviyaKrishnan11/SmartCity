@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../services/api";
 import AdminSidebar from "./components/AdminSidebar";
+import Swal from "sweetalert2";
+import NewUser from "./NewUser";
 
 export default function UserManagement() {
   const navigate = useNavigate();
@@ -12,7 +14,7 @@ export default function UserManagement() {
 
   const [roleFilter, setRoleFilter] =
     useState("All");
-
+const [showAddUser, setShowAddUser] = useState(false);
   const [currentPage, setCurrentPage] =
     useState(1);
 
@@ -33,12 +35,15 @@ export default function UserManagement() {
 
       setUsers(res.data);
 
-    } catch (err) {
+    }catch (err) {
+  console.log(err);
 
-      console.log(err);
-
-      alert("Failed to load users");
-    }
+  Swal.fire({
+    icon: "error",
+    title: "Error",
+    text: "Failed to load users",
+  });
+}
   };
 
  
@@ -75,73 +80,92 @@ export default function UserManagement() {
     );
 
   const deleteUser = async (id) => {
+  const result = await Swal.fire({
+    title: "Delete User?",
+    text: "This action cannot be undone!",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#dc2626",
+    cancelButtonColor: "#6b7280",
+    confirmButtonText: "Yes, Delete",
+  });
 
-    const confirmDelete =
-      window.confirm(
-        "Delete this user?"
-      );
-
-    if (!confirmDelete) return;
-
-    try {
-
-      await API.delete(`/users/${id}`);
-
-      alert("User Deleted");
-
-      loadUsers();
-
-    } catch (err) {
-
-      console.log(err);
-
-      alert("Delete Failed");
-    }
-  };
-
- 
-  const toggleStatus = async (id) => {
-
-    try {
-
-      await API.put(
-        `/users/toggle/${id}`
-      );
-
-      loadUsers();
-
-    } catch (err) {
-
-      console.log(err);
-
-      alert("Status Update Failed");
-    }
-  };
-const updateDepartment = async (
-  id,
-  department
-) => {
+  if (!result.isConfirmed) return;
 
   try {
+    await API.delete(`/users/${id}`);
 
-    await API.put(
-      `/users/department/${id}`,
-      { department }
-    );
+    await Swal.fire({
+      icon: "success",
+      title: "Deleted",
+      text: "User deleted successfully",
+      timer: 1500,
+      showConfirmButton: false,
+    });
 
     loadUsers();
-
   } catch (err) {
-
     console.log(err);
 
-    alert("Department Update Failed");
+    Swal.fire({
+      icon: "error",
+      title: "Delete Failed",
+      text: "Unable to delete user",
+    });
+  }
+};
+ 
+ const toggleStatus = async (id) => {
+  try {
+    await API.put(`/users/toggle/${id}`);
+
+    await Swal.fire({
+      icon: "success",
+      title: "Success",
+      text: "User status updated",
+      timer: 1200,
+      showConfirmButton: false,
+    });
+
+    loadUsers();
+  } catch (err) {
+    console.log(err);
+
+    Swal.fire({
+      icon: "error",
+      title: "Failed",
+      text: "Status update failed",
+    });
+  }
+};
+const updateDepartment = async (id, department) => {
+  try {
+    await API.put(`/users/department/${id}`, {
+      department,
+    });
+
+    await Swal.fire({
+      icon: "success",
+      title: "Updated",
+      text: "Department updated successfully",
+      timer: 1200,
+      showConfirmButton: false,
+    });
+
+    loadUsers();
+  } catch (err) {
+    console.log(err);
+
+    Swal.fire({
+      icon: "error",
+      title: "Failed",
+      text: "Department update failed",
+    });
   }
 };
   return (
 
-    <div className="flex bg-gray-100 min-h-screen">
-
+   <div className="flex flex-col lg:flex-row bg-gray-100 min-h-screen">
       <div className="fixed left-0 top-0 h-screen w-64 bg-white shadow-lg z-50">
 
         <AdminSidebar />
@@ -149,7 +173,11 @@ const updateDepartment = async (
       </div>
 
       
-      <div className="flex-1 ml-64 p-8">
+     <div
+  className={`flex-1 ml-64 p-8 transition-all duration-300 ${
+    showAddUser ? "blur-sm pointer-events-none" : ""
+  }`}
+>
 
         
         <div className="flex justify-between items-center mb-8">
@@ -166,12 +194,12 @@ const updateDepartment = async (
 
   </div>
 
-  <button
-    onClick={() => navigate("/new-user")}
-    className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-lg shadow"
-  >
-    + Add New User
-  </button>
+ <button
+  onClick={() => setShowAddUser(true)}
+  className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-lg shadow"
+>
+  + Add New User
+</button>
 
 </div>
 
@@ -428,37 +456,39 @@ const updateDepartment = async (
 
 </td>
                  
-                    <td className="p-4">
+                  <td className="p-4">
 
-                      <div className="flex justify-center gap-3">
+  {u.role !== "ADMIN" ? (
 
-                      
-                        <button
-                          onClick={() =>
-                            toggleStatus(u.id)
-                          }
-                          className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg text-sm"
-                        >
+    <div className="flex justify-center gap-3">
 
-                          {u.status === "Blocked"
-                            ? "Unblock"
-                            : "Block"}
+      <button
+        onClick={() => toggleStatus(u.id)}
+        className="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg text-sm"
+      >
+        {u.status === "Blocked"
+          ? "Unblock"
+          : "Block"}
+      </button>
 
-                        </button>
+      <button
+        onClick={() => deleteUser(u.id)}
+        className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm"
+      >
+        Delete
+      </button>
 
-                        
-                        <button
-                          onClick={() =>
-                            deleteUser(u.id)
-                          }
-                          className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm"
-                        >
-                          Delete
-                        </button>
+    </div>
 
-                      </div>
+  ) : (
 
-                    </td>
+    <span className="text-gray-500">
+      Not Allowed
+    </span>
+
+  )}
+
+</td>
 
                   </tr>
 
@@ -542,6 +572,27 @@ const updateDepartment = async (
         </div>
 
       </div>
+      {showAddUser && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
+    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-xl p-5 relative">
+
+      <button
+        onClick={() => setShowAddUser(false)}
+        className="absolute top-4 right-4 text-gray-500 text-2xl"
+      >
+        ✕
+      </button>
+
+      <NewUser
+        onClose={() => {
+          setShowAddUser(false);
+          loadUsers(); // refresh table
+        }}
+      />
+
+    </div>
+  </div>
+)}
 
     </div>
   );

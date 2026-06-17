@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import API from "../services/api";
 import MunicipalSidebar from "./components/MunicipalSidebar";
+import Swal from "sweetalert2";
 
 export default function Task() {
   const navigate = useNavigate();
@@ -41,17 +42,28 @@ export default function Task() {
     await API.put(endpoint, {
       status,
       progressNote: note,
-      proofImage: proof
+      proofImage: proof,
     });
 
-    alert("Updated Successfully");
+    await Swal.fire({
+      icon: "success",
+      title: "Task Updated",
+      text: "Task status updated successfully!",
+      timer: 1500,
+      showConfirmButton: false,
+    });
 
-    // ✅ redirect to dashboard
     navigate("/municipal");
 
   } catch (error) {
     console.log(error);
-    alert("Update Failed");
+
+    Swal.fire({
+      icon: "error",
+      title: "Update Failed",
+      text: "Unable to update task.",
+      confirmButtonColor: "#dc2626",
+    });
   }
 };
 

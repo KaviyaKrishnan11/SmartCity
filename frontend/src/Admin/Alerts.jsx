@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import API from "../services/api";
 import { useNavigate } from "react-router-dom";
 import AdminSidebar from "./components/AdminSidebar";
+import Swal from "sweetalert2";
 
 export default function Alerts() {
   const [alerts, setAlerts] = useState([]);
@@ -27,27 +28,47 @@ export default function Alerts() {
   };
 
   const deleteAlert = async (id) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this alert?"
+  const result = await Swal.fire({
+    title: "Delete Alert?",
+    text: "This alert will be permanently deleted!",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#dc2626",
+    cancelButtonColor: "#6b7280",
+    confirmButtonText: "Yes, Delete",
+    cancelButtonText: "Cancel",
+  });
+
+  if (!result.isConfirmed) return;
+
+  try {
+    await API.delete(`/api/alerts/${id}`);
+
+    setAlerts((prev) =>
+      prev.filter((a) => (a.id || a._id) !== id)
     );
 
-    if (!confirmDelete) return;
+    Swal.fire({
+      icon: "success",
+      title: "Deleted!",
+      text: "Alert deleted successfully.",
+      timer: 1500,
+      showConfirmButton: false,
+    });
 
-    try {
-      await API.delete(`/api/alerts/${id}`);
+  } catch (err) {
+    console.log(err);
 
-      setAlerts((prev) =>
-        prev.filter((a) => (a.id || a._id) !== id)
-      );
+    Swal.fire({
+      icon: "error",
+      title: "Delete Failed",
+      text: "Unable to delete alert.",
+      confirmButtonColor: "#dc2626",
+    });
+  }
+};
 
-      alert("Alert deleted successfully");
-    } catch (err) {
-      console.log(err);
-      alert("Delete failed");
-    }
-  };
 
-  // Pagination
   const indexOfLast = currentPage * itemsPerPage;
   const indexOfFirst = indexOfLast - itemsPerPage;
   const currentAlerts = alerts.slice(
@@ -113,15 +134,15 @@ export default function Alerts() {
 
   return (
     <div className="flex h-screen bg-gray-100 overflow-hidden">
-      {/* Sidebar */}
+     
       <div className="w-64 h-screen fixed left-0 top-0 bg-white shadow-lg">
         <AdminSidebar />
       </div>
 
-      {/* Content */}
+     
       <div className="flex-1 ml-64 h-screen overflow-y-auto px-8 py-6">
         <div className="max-w-7xl mx-auto">
-          {/* Header */}
+         
           <div className="flex justify-between items-center mb-8">
             <h2 className="text-3xl font-bold text-gray-800">
               City Alert Center
@@ -135,7 +156,7 @@ export default function Alerts() {
             </button>
           </div>
 
-          {/* Empty State */}
+         
           {alerts.length === 0 ? (
             <div className="bg-white rounded-xl shadow p-10 text-center text-gray-500">
               No alerts available.
@@ -145,7 +166,7 @@ export default function Alerts() {
             </div>
           ) : (
             <>
-              {/* Grid */}
+            
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {currentAlerts.map((a) => (
                   <AlertCard
@@ -155,7 +176,7 @@ export default function Alerts() {
                 ))}
               </div>
 
-              {/* Pagination */}
+             
               <div className="flex justify-end items-center mt-8 gap-4 pb-10">
                 <button
                   disabled={currentPage === 1}

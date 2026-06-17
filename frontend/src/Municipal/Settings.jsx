@@ -2,33 +2,69 @@ import { useState } from "react";
 import API from "../services/api";
 import MunicipalSidebar from "./components/MunicipalSidebar";
 import { Lock, ShieldCheck, KeyRound } from "lucide-react";
+import Swal from "sweetalert2";
 
 export default function Settings() {
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
 
-  const handleChangePassword = async () => {
-    try {
-      await API.put("/auth/municipal/change-password", {
-        email: localStorage.getItem("email"),
-        oldPassword,
-        newPassword,
-      });
+ const handleChangePassword = async () => {
+  if (!oldPassword || !newPassword) {
+    Swal.fire({
+      icon: "warning",
+      title: "Missing Fields",
+      text: "Please enter both current and new passwords.",
+      confirmButtonColor: "#f59e0b",
+    });
+    return;
+  }
 
-      alert("Password Changed Successfully");
+  const result = await Swal.fire({
+    title: "Change Password?",
+    text: "Are you sure you want to update your password?",
+    icon: "question",
+    showCancelButton: true,
+    confirmButtonText: "Update",
+    cancelButtonText: "Cancel",
+    confirmButtonColor: "#2563eb",
+  });
 
-      setOldPassword("");
-      setNewPassword("");
-    } catch (err) {
-      alert(err.response?.data?.message || "Error");
-    }
-  };
+  if (!result.isConfirmed) return;
 
+  try {
+    await API.put("/auth/municipal/change-password", {
+      email: localStorage.getItem("email"),
+      oldPassword,
+      newPassword,
+    });
+
+    await Swal.fire({
+      icon: "success",
+      title: "Password Updated",
+      text: "Your password has been changed successfully.",
+      timer: 1500,
+      showConfirmButton: false,
+    });
+
+    setOldPassword("");
+    setNewPassword("");
+
+  } catch (err) {
+    Swal.fire({
+      icon: "error",
+      title: "Update Failed",
+      text:
+        err.response?.data?.message ||
+        "Unable to change password",
+      confirmButtonColor: "#dc2626",
+    });
+  }
+};
   return (
     <div className="min-h-screen bg-gradient-to-br from-sky-100 via-white to-blue-100">
       <MunicipalSidebar />
 
-    <div className="flex-1 lg:ml-72 p-4 sm:p-6 lg:p-8 overflow-auto">
+    <div className="flex-1 md:ml-72 p-4 sm:p-6 lg:p-8 overflow-auto">
         {/* Header */}
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-700 via-cyan-600 to-sky-500 py-6 px-10 shadow-2xl">
           <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-white/10 blur-3xl"></div>

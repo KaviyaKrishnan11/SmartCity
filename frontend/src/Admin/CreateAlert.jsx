@@ -2,19 +2,22 @@ import React, { useState } from "react";
 import API from "../services/api";
 import { useNavigate } from "react-router-dom";
 import AdminSidebar from "./components/AdminSidebar";
+import Swal from "sweetalert2";
 
 export default function CreateAlert() {
   const navigate = useNavigate();
 
-  const [form, setForm] = useState({
-    title: "",
-    message: "",
-    category: "WATER",
-    priority: "Low",
-    location: "Coimbatore",
-    image: "",
-    createdBy: "admin",
-  });
+const [form, setForm] = useState({
+  title: "",
+  message: "",
+  category: "WATER",
+  priority: "Low",
+  location: "Coimbatore",
+  createdBy: "admin",
+});
+
+const [imageFile, setImageFile] = useState(null);
+const [preview, setPreview] = useState("");
 
   const [loading, setLoading] = useState(false);
 
@@ -22,35 +25,62 @@ export default function CreateAlert() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const publishAlert = async () => {
-    if (!form.title || !form.message) {
-      alert("Title and Message are required!");
-      return;
+ const publishAlert = async () => {
+ if (!form.title || !form.message) {
+ Swal.fire({
+  icon: "error",
+  title: "Validation Error",
+  text: "Title and Message are required!",
+});
+  return;
+}
+
+  try {
+    setLoading(true);
+
+    const formData = new FormData();
+
+    formData.append("title", form.title);
+    formData.append("message", form.message);
+    formData.append("category", form.category);
+    formData.append("priority", form.priority);
+    formData.append("location", form.location);
+    formData.append("createdBy", form.createdBy);
+
+    if (imageFile) {
+      formData.append("image", imageFile);
     }
 
-    try {
-      setLoading(true);
+    await API.post("/api/alerts/create", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
 
-      
-      const payload = {
-        ...form,
-        image: form.image?.trim() || "",
-      };
+  Swal.fire({
+  icon: "success",
+  title: "Success",
+  text: "Alert published successfully!",
+  timer: 1500,
+  showConfirmButton: false,
+}).then(() => {
+  navigate("/alerts");
+});
+    navigate("/alerts");
 
-      await API.post("/api/alerts/create", payload);
-
-      alert("Alert published successfully!");
-      navigate("/alerts");
-
-    } catch (error) {
-      console.log(error);
-      alert("Failed to publish alert");
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  } catch (error) {
+    console.log(error);
+   Swal.fire({
+  icon: "error",
+  title: "Failed",
+  text: "Failed to publish alert",
+});
+  } finally {
+    setLoading(false);
+  }
+};
   return (
+    
     <div className="flex min-h-screen bg-gray-100">
 
       <AdminSidebar />
@@ -80,22 +110,27 @@ export default function CreateAlert() {
             className="w-full p-3 mb-3 border rounded-lg"
           />
 
-          <input
-            name="image"
-            placeholder="Image URL"
-            value={form.image}
-            onChange={handleChange}
-            className="w-full p-3 mb-3 border rounded-lg"
-          />
+        <input
+  type="file"
+  accept="image/*"
+  onChange={(e) => {
+    const file = e.target.files[0];
+    setImageFile(file);
 
-          {form.image && (
-            <img
-              src={form.image}
-              alt="preview"
-              className="w-full h-48 object-cover rounded-lg mb-3"
-            />
-          )}
+    if (file) {
+      setPreview(URL.createObjectURL(file));
+    }
+  }}
+  className="w-full p-3 mb-3 border rounded-lg"
+/>
 
+{preview && (
+  <img
+    src={preview}
+    alt="preview"
+    className="w-full h-48 object-cover rounded-lg mb-3"
+  />
+)}
           <div className="grid grid-cols-2 gap-3 mb-4">
 
             <select
@@ -134,7 +169,9 @@ export default function CreateAlert() {
           </button>
 
         </div>
+        
       </div>
     </div>
+    
   );
 }

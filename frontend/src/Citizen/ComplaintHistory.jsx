@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from "react";
 import API from "../services/api";
 import Sidebar from "./components/Sidebar";
+import { useNavigate } from "react-router-dom";
+import { Pencil } from "lucide-react";
 
 export default function ComplaintHistory() {
+  const navigate = useNavigate();
   const [complaints, setComplaints] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -22,7 +25,6 @@ export default function ComplaintHistory() {
   loadComplaints();
 }, []);
 
-  // ONLY "Closed" COMPLAINTS GO TO RESOLVED
  const pendingComplaints = complaints.filter(
   (c) => c.status?.toLowerCase() !== "closed"
 );
@@ -31,7 +33,7 @@ const resolvedComplaints = complaints.filter(
   (c) => c.status?.toLowerCase() === "closed"
 );
 
-  // Pagination
+ 
   const allComplaints = [
     ...pendingComplaints,
     ...resolvedComplaints
@@ -58,7 +60,6 @@ const resolvedComplaints = complaints.filter(
           Complaint History
         </h1>
 
-        {/* PENDING COMPLAINTS */}
         <h2 className="text-2xl text-red-600 mb-4">
           Pending Complaints
         </h2>
@@ -69,13 +70,24 @@ const resolvedComplaints = complaints.filter(
           </div>
         ) : (
           pendingComplaints.map((c) => (
-            <div
-              key={c.id}
-              className="bg-white p-6 rounded shadow mb-4"
-            >
-              <h3 className="text-xl font-bold">
-                {c.title}
-              </h3>
+          <div
+  key={c.id}
+  className="bg-white p-6 rounded shadow mb-4 relative"
+>
+  <button
+    onClick={() =>
+      navigate("/report", {
+        state: { complaint: c }
+      })
+    }
+    className="absolute top-4 right-4 text-blue-600 hover:text-blue-800"
+  >
+    <Pencil size={12} />
+  </button>
+
+  <h3 className="text-xl font-bold">
+    {c.title}
+  </h3>
 
               <p>
                 <strong>Category:</strong> {c.category}
@@ -99,7 +111,7 @@ const resolvedComplaints = complaints.filter(
           ))
         )}
 
-        {/* RESOLVED COMPLAINTS */}
+        
         <h2 className="text-2xl text-green-600 mt-8 mb-4">
           Resolved Complaints
         </h2>
@@ -114,6 +126,16 @@ const resolvedComplaints = complaints.filter(
               key={c.id}
               className="bg-green-50 border border-green-300 p-6 rounded shadow mb-4"
             >
+              <button
+  onClick={() =>
+    navigate("/report", {
+      state: { complaint: c }
+    })
+  }
+  className="absolute top-4 right-4 text-blue-600"
+>
+  <Pencil size={20} />
+</button>
               <h3 className="text-xl font-bold">
                 {c.title}
               </h3>
@@ -140,7 +162,7 @@ const resolvedComplaints = complaints.filter(
           ))
         )}
 
-        {/* PAGINATION */}
+   
         <div className="flex justify-end items-center mt-10 gap-4">
           <button
             disabled={currentPage === 1}

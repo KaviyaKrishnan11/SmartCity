@@ -40,12 +40,11 @@ export default function AdminNotification() {
   return (
     <div className="flex h-screen bg-gray-100">
 
-      {/* ✅ FIXED SIDEBAR (NO SCROLL) */}
       <div className="w-64 h-screen fixed left-0 top-0 bg-white shadow-md">
         <AdminSidebar />
       </div>
 
-      {/* ✅ ONLY CONTENT SCROLLS */}
+     
       <div className="flex-1 ml-64 p-8 overflow-y-auto h-screen">
 
         <h1 className="text-3xl font-bold mb-6">
@@ -58,7 +57,7 @@ export default function AdminNotification() {
           </p>
         ) : (
           <>
-            {/* Notifications List */}
+          
             <div className="space-y-4">
 
               {currentNotifications.map((n) => (
@@ -101,7 +100,7 @@ export default function AdminNotification() {
 
             </div>
 
-            {/* Pagination */}
+          
             <div className="flex justify-center gap-3 mt-6">
 
               <button
